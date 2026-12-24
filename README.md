@@ -17,7 +17,7 @@
 
 ![A worksheet opens from the shelf, two formulas are typed and typeset, a text box is made narrower and dragged, then a sentence is highlighted](bilder/film.webp)
 
-<p align="center"><a href="https://github.com/emir55-alt/Blatt/releases/latest/download/Blatt-showcase.mp4"><b>The whole tour, 38 seconds, with sound</b></a></p>
+https://github.com/user-attachments/assets/7d929269-0a27-4327-a0ab-c377a625623a
 
 I pulled a text box wider, and the PDF editor decided I wanted to type. So I wrote Blatt.
 
