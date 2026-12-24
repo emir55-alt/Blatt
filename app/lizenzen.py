@@ -35,5 +35,6 @@ with open(sys.argv[1], "w", encoding="utf-8") as o:
     o.write("\n" + "-" * 78 + "\nMuPDF, and with it Blatt\n\n" + open(f"{c}/../COPYING", encoding="utf-8").read().strip("\n") + "\n")
     for name, datei in (("freetype", "LICENSE.TXT"), ("jbig2dec", "LICENSE"), ("lcms2", "LICENSE"), ("openjpeg", "LICENSE"), ("zlib", "LICENSE")):
         o.write("\n" + "-" * 78 + f"\n{name}\n\n" + open(f"{c}/{name}/{datei}", encoding="utf-8", errors="replace").read().strip() + "\n")
+    o.write("\n" + "=" * 78 + "\nFira Sans, the typeface of the interface\n\n" + open(f"{KERN}/../schriften/FiraSans-OFL.txt", encoding="utf-8").read().strip() + "\n")
 print(len(gelinkt) - 1, "Pakete,", len(ohne), "ohne eigene Lizenzdatei")
 print("\n".join(ohne))

@@ -309,8 +309,7 @@ final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
             zug = .strich(k.id, vorher: vorher)
         case .haken:
             guard let seite = m.seiten.seite(bei: p) else { return }
-            let g = m.vorgabe.groesse * 1.2
-            m.aendere(T("Häkchen", "Checkmark")) { m.kaesten.append(m.neu(.haken, seite: seite, bei: CGPoint(x: p.x - g / 2, y: p.y - g / 2), stil: m.vorgabe)) }
+            m.hake(seite: seite, bei: p)
         case .auswahl:
             if let k = m.gewaehlt, let g = griffTreffer(p, k) {
                 zug = .griff(g, original: k, vorher: m.kaesten)
@@ -528,7 +527,7 @@ final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
         let vorher = m.kaesten
         let zeile = Satz.mass(Kasten(seite: seite, art: .text, stil: m.vorgabe).inhalt, breite: 100).height
         let b = m.seiten.flaeche(seite)
-        let k = m.neu(.text, seite: seite, bei: CGPoint(x: min(p.x, b.maxX - 68), y: min(max(p.y - zeile / 2, b.minY), b.maxY - zeile)), stil: m.vorgabe)
+        let k = m.eingerastet(seite: seite, bei: p, zeile: zeile) ?? m.neu(.text, seite: seite, bei: CGPoint(x: min(p.x, b.maxX - 68), y: min(max(p.y - zeile / 2, b.minY), b.maxY - zeile)), stil: m.vorgabe)
         m.kaesten.append(k)
         m.wahl = k.id
         letzterKlick = nil

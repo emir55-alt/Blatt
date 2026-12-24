@@ -132,7 +132,7 @@ struct Spaltenwahl: View {
     private func knopf(_ t: String, _ notizen: Bool) -> some View {
         let an = s.stand.zeigtMarken == notizen || !gliederung
         return Button { withAnimation(bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.panelIn) { s.stand.zeigtMarken = notizen } } label: {
-            Text(t).font(.system(size: 14.5, weight: .semibold)).foregroundStyle(.white.opacity(an ? 1 : 0.45))
+            Text(t).font(.fira(14.5, .halbfett)).foregroundStyle(.white.opacity(an ? 1 : 0.45))
                 .scaleEffect(an ? 1.06 : 1, anchor: .leading).frame(height: 32).contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle(pressedScale: 0.9)).accessibilityAddTraits(an ? .isSelected : [])
@@ -150,7 +150,7 @@ struct MarkenSpalte: View {
                     ForEach(Array(liste.enumerated()), id: \.element.id) { i, f in
                         VStack(alignment: .leading, spacing: 0) {
                             if let a = f.abschnitt, i == 0 || liste[i - 1].abschnitt != a {
-                                Text(a).font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.5))
+                                Text(a).font(.fira(14, .mittel)).foregroundStyle(.white.opacity(0.5))
                                     .padding(.top, i == 0 ? 0 : 20).padding(.bottom, 4)
                             }
                             zeile(f, an: wahl != nil && f.marke == wahl)
@@ -178,8 +178,8 @@ struct MarkenSpalte: View {
         Button { s.zeige(f) } label: {
             VStack(alignment: .leading, spacing: 5) {
                 if !f.auszug.isEmpty { Text(auszug(f)).tracking(-0.3).lineSpacing(3).lineLimit(3) }
-                if !f.notiz.isEmpty { Text(f.notiz).font(.system(size: 14, weight: .medium)).foregroundStyle(.white.opacity(0.78)).lineLimit(4) }
-                Text("\(T("Seite", "Page")) \(s.m.druckseite(f.seite) ?? "\(f.seite + 1)")").font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.42))
+                if !f.notiz.isEmpty { Text(f.notiz).font(.fira(14, .mittel)).foregroundStyle(.white.opacity(0.78)).lineLimit(4) }
+                Text("\(T("Seite", "Page")) \(s.m.druckseite(f.seite) ?? "\(f.seite + 1)")").font(.fira(13, .mittel)).foregroundStyle(.white.opacity(0.42))
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 9)
@@ -194,7 +194,7 @@ struct MarkenSpalte: View {
     /// Der Auszug trägt seine Marke, wie auf dem Papier.
     private func auszug(_ f: Fundstelle) -> AttributedString {
         var a = AttributedString(f.auszug)
-        a.font = .system(size: 17, weight: .bold)
+        a.font = .fira(17, .halbfett)
         a.foregroundColor = .white
         switch f.sorte {
         case .highlight: a.backgroundColor = Color(nsColor: f.farbe.nacht)

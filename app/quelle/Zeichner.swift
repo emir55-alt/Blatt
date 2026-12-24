@@ -92,7 +92,7 @@ final class Zeichner {
     }
 
     /// `teil` in Anzeigepunkten der Seite (y nach unten), `mass` Bildpunkte je Punkt. Weißes Papier darunter.
-    nonisolated static func zeichne(_ v: Seiten.Vorlage, teil: CGRect, mass: CGFloat, raum: CGColorSpace?) -> CGContext? {
+    nonisolated static func zeichne(_ v: Seiten.Vorlage, teil: CGRect, mass: CGFloat, raum: CGColorSpace?, nacht: Bool = Nacht.an) -> CGContext? {
         let b = max(1, Int((teil.width * mass).rounded())), h = max(1, Int((teil.height * mass).rounded()))
         func kontext(_ r: CGColorSpace) -> CGContext? {
             CGContext(data: nil, width: b, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: r,
@@ -106,7 +106,7 @@ final class Zeichner {
         k.scaleBy(x: CGFloat(b) / teil.width, y: -CGFloat(h) / teil.height)
         k.translateBy(x: -teil.minX, y: -teil.minY)
         v.zeichne(in: k)
-        if Nacht.an { Nacht.faerbe(k) }
+        if nacht { Nacht.faerbe(k) }
         return k
     }
 }

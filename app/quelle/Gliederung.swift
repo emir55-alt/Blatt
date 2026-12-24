@@ -1,4 +1,4 @@
-// Der Inhalt als großer Text, wie ein Liedtext: Wo man liest, ist es hell, der Rest zieht mit.
+// Der Inhalt als Register: alle Kapitel mit Seite untereinander, das aktuelle ist eine weiße Fläche mit seinen Unterkapiteln.
 import SwiftUI
 
 /// Ein Eintrag der Gliederung. Dateien ohne Gliederung bekommen die erste Zeile jeder Seite.
@@ -42,52 +42,74 @@ enum Inhaltsliste {
 struct Gliederung: View {
     static let breite: CGFloat = 262
     let s: Steuerung, liste: [Eintrag], unterWahl: Bool
+    @Namespace private var raum
 
     var body: some View {
         let hier = Inhaltsliste.jetzt(liste, seite: s.m.seite), kopf = hier.flatMap { h in liste.first { $0.id == h }?.kopf }
         // Unterkapitel nur dort, wo man gerade ist.
         let zeigt = liste.filter { !$0.unter || $0.kopf == kopf }
-        ScrollViewReader { rolle in
-            ScrollView(.vertical) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(zeigt) { e in
-                        zeile(e, hell: e.id == hier || e.id == kopf, genau: e.id == hier)
-                            .id(e.id)
-                            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: -10)), removal: .opacity))
+        VStack(spacing: 0) {
+            ScrollViewReader { rolle in
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(zeigt) { e in
+                            zeile(e, da: e.id == kopf, genau: e.id == hier)
+                                .id(e.id)
+                                .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: -10)), removal: .opacity))
+                        }
                     }
+                    .padding(.horizontal, 12).padding(.vertical, 10)
                 }
-                .padding(.leading, 26).padding(.trailing, 14)
-                .padding(.vertical, 330)
+                .scrollIndicators(.never)
+                .mask(VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 10)
+                    Color.black
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 10)
+                })
+                // Passt alles hinein, bleibt das Register stehen. Sonst zieht es mit.
+                .onChange(of: hier, initial: true) { alt, neu in
+                    guard let neu else { return }
+                    if alt == neu { DispatchQueue.main.async { rolle.scrollTo(neu, anchor: UnitPoint(x: 0, y: 0.42)) } }
+                    else { withAnimation(bewegungRuhig ? nil : NotchAnimations.lyricScroll) { rolle.scrollTo(neu, anchor: UnitPoint(x: 0, y: 0.42)) } }
+                }
+            }
+            Text(stand(kopf)).font(.fira(12)).monospacedDigit().foregroundStyle(.white.opacity(0.5))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollIndicators(.never)
-            .mask(LinearGradient(stops: [.init(color: .clear, location: unterWahl ? 0.11 : 0.07), .init(color: .black, location: unterWahl ? 0.22 : 0.2), .init(color: .black, location: 0.8), .init(color: .clear, location: 0.98)], startPoint: .top, endPoint: .bottom))
-            .onChange(of: hier, initial: true) { alt, neu in
-                guard let neu else { return }
-                if alt == neu { DispatchQueue.main.async { rolle.scrollTo(neu, anchor: UnitPoint(x: 0, y: 0.42)) } }
-                else { withAnimation(bewegungRuhig ? nil : NotchAnimations.lyricScroll) { rolle.scrollTo(neu, anchor: UnitPoint(x: 0, y: 0.42)) } }
-            }
+                .padding(.horizontal, 10).padding(.top, 7)
+                .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.15)).frame(height: 1) }
+                .padding(.horizontal, 12).padding(.bottom, 12)
         }
+        .padding(.top, unterWahl ? 90 : 46)
         .animation(bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.lyricScroll, value: hier)
         .frame(width: Self.breite)
     }
 
-    private func zeile(_ e: Eintrag, hell: Bool, genau: Bool) -> some View {
+    private func stand(_ kopf: Int?) -> String {
+        let von = T("von", "of")
+        if s.m.verzeichnis?.outline.isEmpty != false { return "\(T("Seite", "Page")) \(s.m.seite + 1) \(von) \(s.m.blaetter.count), \(T("ohne Gliederung", "no outline"))" }
+        let k = liste.filter { !$0.unter }
+        return "\(T("Kapitel", "Chapter")) \((k.firstIndex { $0.id == kopf } ?? 0) + 1) \(von) \(k.count)"
+    }
+
+    private func zeile(_ e: Eintrag, da: Bool, genau: Bool) -> some View {
         Button {
             if let y = e.y, let id = Optional(s.m.blaetter[e.seite].id) { s.gehe(zu: id, y: y) } else { s.springe(e.seite) }
         } label: {
-            Text(e.titel)
-                .font(.system(size: e.unter ? 14.5 : 23, weight: e.unter ? .medium : .bold))
-                .tracking(e.unter ? 0 : -0.5)
-                .lineSpacing(e.unter ? 0 : -1)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, e.unter ? 5 : 9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundStyle(.white.opacity(genau ? 1 : hell ? 0.92 : e.unter ? 0.5 : 0.34))
-                .scaleEffect(genau && e.unter ? 1.05 : 1, anchor: .leading)
-                .contentShape(Rectangle())
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(e.titel).lineLimit(da ? 2 : 1).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(s.m.druckseite(e.seite) ?? "\(e.seite + 1)").monospacedDigit().fixedSize()
+            }
+            .font(e.unter ? .fira(13, genau ? .halbfett : .normal) : .fira(14, da ? .halbfett : .mittel))
+            .foregroundStyle(da ? .black : .white.opacity(genau ? 1 : e.unter ? 0.6 : 0.68))
+            .padding(.leading, e.unter ? 22 : 10).padding(.trailing, 10)
+            .padding(.vertical, da ? 4 : 0)
+            .frame(minHeight: e.unter ? 20 : 23)
+            .background { if da { RoundedRectangle(cornerRadius: 7).fill(.white).matchedGeometryEffect(id: "hier", in: raum) } }
+            .contentShape(Rectangle())
         }
-        .buttonStyle(PressScaleStyle(pressedScale: 0.96))
+        .buttonStyle(PressScaleStyle(pressedScale: 0.97))
+        .help(e.titel)
+        .accessibilityAddTraits(genau ? .isSelected : [])
     }
 }

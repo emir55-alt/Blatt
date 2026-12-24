@@ -165,14 +165,14 @@ struct Regal: View {
             if let u = l.gewaehlt {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(u.name.replacingOccurrences(of: "_", with: " "))
-                        .font(.system(size: 68, weight: .bold)).tracking(-2.6).lineLimit(1).minimumScaleFactor(0.55)
-                    Text(weiter(u)).font(.system(size: 19, weight: .medium)).opacity(0.62)
+                        .font(.fira(66, .halbfett)).tracking(-0.5).lineLimit(1).minimumScaleFactor(0.55)
+                    Text(weiter(u)).font(.fira(19, .mittel)).opacity(0.62)
                 }
                 .id(u.id).transition(.blurReplace(.upUp))
             } else {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(lage.ziehtDatei ? T("Loslassen zum Öffnen", "Release to open") : T("Zieh ein PDF hierher", "Drag a PDF here")).font(.system(size: 68, weight: .bold)).tracking(-2.6).lineLimit(1).minimumScaleFactor(0.55)
-                    Text(T("Oder klick auf das leere Blatt und such eins aus.", "Or click the blank page and choose one.")).font(.system(size: 19, weight: .medium)).opacity(0.62)
+                    Text(lage.ziehtDatei ? T("Loslassen zum Öffnen", "Release to open") : T("Zieh ein PDF hierher", "Drag a PDF here")).font(.fira(66, .halbfett)).tracking(-0.5).lineLimit(1).minimumScaleFactor(0.55)
+                    Text(T("Oder klick auf das leere Blatt und such eins aus.", "Or click the blank page and choose one.")).font(.fira(19, .mittel)).opacity(0.62)
                 }
                 .transition(.blurReplace(.upUp))
             }

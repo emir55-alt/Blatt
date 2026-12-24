@@ -66,7 +66,7 @@ private struct Kachel: View {
                 .overlay { if hier { Rectangle().strokeBorder(.white, lineWidth: 3).padding(-7) } }
                 .scaleEffect(gehoben ? 1.1 : 1).shadow(color: .black.opacity(gehoben ? 0.7 : 0), radius: 24, y: 16)
             HStack(spacing: 6) {
-                Text(s.m.druckseite(seite) ?? "\(seite + 1)").font(.system(size: 17, weight: .semibold).width(.compressed)).monospacedDigit().opacity(hier ? 1 : 0.6)
+                Text(s.m.druckseite(seite) ?? "\(seite + 1)").font(.fira(17, .schmal)).monospacedDigit().opacity(hier ? 1 : 0.6)
                 if s.m.geaendert(seite: seite) { Circle().fill(Farbe.offen).frame(width: 6, height: 6).accessibilityLabel(T("Nicht gesichert", "Unsaved")) }
             }
         }

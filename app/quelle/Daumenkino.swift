@@ -278,10 +278,10 @@ struct Blaetterzahl: View {
             if let i = s.stand.blaettert {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(s.m.druckseite(i) ?? "\(i + 1)")
-                        .font(.system(size: 84, weight: .semibold).width(.compressed)).monospacedDigit().tracking(-2)
+                        .font(.fira(84, .schmal)).monospacedDigit().tracking(-2)
                         .frame(height: 74)
                     if let k = Inhaltsliste.kapitel(s.m, bei: i) {
-                        Text(k).font(.system(size: 14, weight: .medium)).lineLimit(1).opacity(0.8)
+                        Text(k).font(.fira(14, .mittel)).lineLimit(1).opacity(0.8)
                     }
                 }
                 .foregroundStyle(.white)

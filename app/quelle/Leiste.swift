@@ -29,7 +29,7 @@ struct Leiste: View {
             case .fuellen: Fuellen(s: s).transition(.blurReplace)
             case .ansicht: AnsichtWahl(s: s).transition(.blurReplace)
             case .seiten: seiten.transition(.blurReplace)
-            case .meldung: Text(m.meldung ?? "").font(.system(size: 13, weight: .semibold)).padding(.horizontal, 22).frame(height: 52).transition(.blurReplace)
+            case .meldung: Text(m.meldung ?? "").font(.fira(14, .halbfett)).padding(.horizontal, 22).frame(height: 52).transition(.blurReplace)
             }
         }
         .fixedSize()
@@ -67,9 +67,9 @@ struct Leiste: View {
         HStack(spacing: 4) {
             Button { withAnimation(feder) { st.treffer = true }; m.suchRuf += 1 } label: {
                 HStack(spacing: 10) {
-                    Text(m.suchtext).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                    Text(m.suchtext).font(.fira(14, .halbfett)).lineLimit(1)
                     Text(m.trefferZahl == 0 ? T("nichts gefunden", "no results") : T("\(m.trefferNr) von \(m.trefferZahl)", "\(m.trefferNr) of \(m.trefferZahl)"))
-                        .font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Farbe.sand)
+                        .font(.fira(14, .mittel)).monospacedDigit().foregroundStyle(Farbe.sand)
                 }
                 .frame(maxWidth: 320).fixedSize().padding(.horizontal, 12).frame(height: 36).contentShape(Rectangle())
             }
@@ -113,7 +113,7 @@ extension View {
 /// Ein Wort als Knopf. Wörter sagen genauer als Zeichen, was passiert.
 func wort(_ t: String, _ tun: @escaping () -> Void) -> some View {
     Button { withAnimation(bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.open) { tun() } } label: {
-        Text(t).font(.system(size: 13, weight: .semibold)).fixedSize()
+        Text(t).font(.fira(14, .halbfett)).fixedSize()
             .padding(.horizontal, 12).frame(height: 40).contentShape(Rectangle())
     }
     .buttonStyle(PressScaleStyle(pressedScale: 0.9))
@@ -131,10 +131,10 @@ struct Seitenangabe: View {
     var body: some View {
         let druck = m.druckseite(m.seite), datei = "\(m.seite + 1)", zahl = m.seiten.zahl
         HStack(alignment: .firstTextBaseline, spacing: 7) {
-            Text(druck ?? datei).font(.system(size: 26, weight: .semibold).width(.compressed)).monospacedDigit().tracking(-0.4)
+            Text(druck ?? datei).font(.fira(26, .schmal)).monospacedDigit().tracking(-0.4)
                 .frame(minWidth: 26, alignment: .trailing)
             Text(druck == nil || druck == datei ? T("von \(zahl)", "of \(zahl)") : T("Blatt \(datei) von \(zahl)", "PDF page \(datei) of \(zahl)"))
-                .font(.system(size: 12, weight: .medium)).monospacedDigit().opacity(0.6)
+                .font(.fira(13, .mittel)).monospacedDigit().opacity(0.6)
         }
         .fixedSize()
         .accessibilityElement(children: .combine)
@@ -169,7 +169,7 @@ private struct Suchblatt: View {
                 Suchfeld(m: m, s: s, ruf: m.suchRuf)
                 if !m.suchtext.isEmpty {
                     Text(m.verzeichnis == nil ? T("liest noch", "still reading") : m.scans > 0 ? T("\(zahl), liest noch", "\(zahl), still reading") : zahl == 0 ? T("nichts gefunden", "no results") : zahl == 1 ? T("1 Stelle", "1 match") : T("\(zahl) Stellen", "\(zahl) matches"))
-                        .font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(zahl > 0 ? Farbe.sand : .white.opacity(0.6)).fixedSize()
+                        .font(.fira(14, .mittel)).monospacedDigit().foregroundStyle(zahl > 0 ? Farbe.sand : .white.opacity(0.6)).fixedSize()
                 }
                 wort(T("Fertig", "Done")) { s.flaeche.schliesseSuche() }
             }
@@ -183,6 +183,7 @@ private struct Suchblatt: View {
     }
 
     @ViewBuilder private func zeile(_ i: Int, hier: Bool) -> some View {
+        let _ = m.suchtext      // `flaeche.treffer` beobachtet SwiftUI nicht, sonst bliebe die Zeile beim Weitertippen alt
         if s.flaeche.treffer.indices.contains(i), let v = m.verzeichnis {
             let f = s.flaeche.treffer[i], seite = m.jetzt(f.id) ?? 0, (vor, wort, nach) = v.umgebung(f, weite: 46)
             Button {
@@ -191,10 +192,10 @@ private struct Suchblatt: View {
             } label: {
                 HStack(spacing: 16) {
                     Text(m.druckseite(seite) ?? "\(seite + 1)")
-                        .font(.system(size: 28, weight: .semibold).width(.compressed)).monospacedDigit().tracking(-0.4)
+                        .font(.fira(28, .schmal)).monospacedDigit().tracking(-0.4)
                         .foregroundStyle(hier ? Farbe.sand : .white).frame(width: 46, alignment: .trailing)
                     (Text(glatt(vor.count < 46 ? vor : String(vor.drop { !$0.isWhitespace }.drop(while: \.isWhitespace)))).foregroundStyle(.white.opacity(0.6)) + Text(wort).foregroundStyle(.white).fontWeight(.bold) + Text(glatt(nach.count < 46 ? nach : String(nach[..<(nach.lastIndex(where: \.isWhitespace) ?? nach.endIndex)]))).foregroundStyle(.white.opacity(0.6)))
-                        .font(.system(size: 13)).lineLimit(2).multilineTextAlignment(.leading)
+                        .font(.fira(14)).lineLimit(2).multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.leading, 18).padding(.trailing, 24).frame(height: 56).contentShape(Rectangle())
@@ -246,7 +247,7 @@ private struct Suchfeld: NSViewRepresentable {
         let f = Feld(string: m.suchtext)
         f.isBordered = false; f.drawsBackground = false; f.focusRingType = .none
         f.placeholderString = T("Suchen", "Search")
-        f.font = .systemFont(ofSize: 17, weight: .medium)
+        f.font = .fira(17, .mittel)
         f.usesSingleLineMode = true
         f.cell?.isScrollable = true
         f.delegate = context.coordinator
@@ -302,7 +303,7 @@ private struct Markieren: View {
     private func linie(_ t: String, _ sorte: Marke.Sorte, _ y: CGFloat) -> some View {
         let an = marke?.sorte == sorte
         return Button { s.flaeche.markiere(sorte) } label: {
-            Text("Ab").font(.system(size: 15, weight: .semibold))
+            Text("Ab").font(.fira(15, .halbfett))
                 .overlay { Rectangle().fill(Color(nsColor: (marke?.farbe ?? m.markenfarbe).tag)).frame(width: 24, height: an ? 3.5 : 2).offset(y: y) }
                 .scaleEffect(an ? 1.18 : 1)
                 .frame(width: 40, height: 44).contentShape(Rectangle())
@@ -352,7 +353,7 @@ private struct Fuellen: View {
             .padding(.horizontal, 10)
             .animation(bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.open, value: stil.farbe)
             groesse(-1, 11)
-            Text("\(Int(stil.groesse))").font(.system(size: 20, weight: .semibold).width(.compressed)).monospacedDigit().frame(width: 24)
+            Text("\(Int(stil.groesse))").font(.fira(20, .schmal)).monospacedDigit().frame(width: 24)
             groesse(1, 17)
             wort(T("Fertig", "Done")) { m.wahl = nil; s.flaeche.waehle(.auswahl); s.stand.leiste = .ruhe }.padding(.leading, 6)
         }
@@ -360,7 +361,7 @@ private struct Fuellen: View {
     }
 
     private func groesse(_ r: Int, _ g: CGFloat) -> some View {
-        Button { s.groesseSchritt(r) } label: { Text("A").font(.system(size: g, weight: .semibold)).frame(width: 26, height: 40).contentShape(Rectangle()) }
+        Button { s.groesseSchritt(r) } label: { Text("A").font(.fira(g, .halbfett)).frame(width: 26, height: 40).contentShape(Rectangle()) }
             .buttonStyle(PressScaleStyle(pressedScale: 0.82)).accessibilityLabel(r < 0 ? T("Kleinere Schrift", "Smaller text") : T("Größere Schrift", "Larger text"))
     }
 
@@ -368,7 +369,7 @@ private struct Fuellen: View {
         Button(action: tun) {
             VStack(spacing: 5) {
                 Strichzeichen(art: z, an: an).frame(width: 30, height: 22)
-                Text(t).font(.system(size: 11, weight: .semibold)).fixedSize()
+                Text(t).font(.fira(12, .halbfett)).fixedSize()
             }
             .opacity(an ? 1 : 0.6).scaleEffect(an ? 1.06 : 1)
             .frame(width: t.count > 9 ? 84 : 66, height: 60).contentShape(Rectangle())
@@ -442,7 +443,7 @@ private struct AnsichtWahl: View {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { knopf = $0 }
             HStack(spacing: 0) {
                 zoom(T("Kleiner", "Zoom Out"), false) { s.kleiner() }
-                Text("\(Int((s.m.zoom * 100).rounded())) %").font(.system(size: 20, weight: .semibold).width(.compressed)).monospacedDigit().frame(width: 52)
+                Text("\(Int((s.m.zoom * 100).rounded())) %").font(.fira(20, .schmal)).monospacedDigit().frame(width: 52)
                 zoom(T("Größer", "Zoom In"), true) { s.groesser() }
             }
             .padding(.leading, 8)
@@ -467,7 +468,7 @@ private struct AnsichtWahl: View {
     private func bild(_ t: String, _ a: Papierzeichen.Art, _ an: Bool) -> some View {
         VStack(spacing: 6) {
             Papierzeichen(art: a, an: an).frame(width: 40, height: 30)
-            Text(t).font(.system(size: 11, weight: .semibold)).fixedSize()
+            Text(t).font(.fira(12, .halbfett)).fixedSize()
         }
         .opacity(an ? 1 : 0.62)
         .frame(width: 82, height: 68).contentShape(Rectangle())

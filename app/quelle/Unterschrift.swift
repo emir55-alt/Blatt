@@ -247,7 +247,7 @@ final class Zeichenfeld: NSView {
         male(farbe)
         let hinweis = gefangen ? T("Mit dem Finger schreiben. Eine Taste beendet, Return übernimmt.", "Write with your finger. Any key stops, Return accepts.")
                                : striche.isEmpty ? T("Klicken und mit dem Finger schreiben, oder mit der Maus ziehen.", "Click and write with your finger, or drag with the mouse.") : ""
-        let merkmale: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor(white: 0.45, alpha: 1)]
+        let merkmale: [NSAttributedString.Key: Any] = [.font: NSFont.fira(12), .foregroundColor: NSColor(white: 0.45, alpha: 1)]
         let breite = (hinweis as NSString).size(withAttributes: merkmale).width
         (hinweis as NSString).draw(at: CGPoint(x: (bounds.width - breite) / 2, y: bounds.height - 26), withAttributes: merkmale)
     }
@@ -318,7 +318,7 @@ private struct Unterschriftansicht: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(T("Unterschrift", "Signature")).font(.system(size: 20, weight: .semibold))
+            Text(T("Unterschrift", "Signature")).font(.fira(20, .halbfett))
             Group {
                 if w.zeichnet {
                     Feldhalter(feld: w.feld)

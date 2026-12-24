@@ -18,24 +18,24 @@ import SwiftUI
 enum NotchType {
     /// Die große Zahl einer Live Activity (Restzeit, Countdown, Prozent) —
     /// die Antwort auf die Frage, mit der man drüberfährt.
-    static let hero = Font.system(size: 34, weight: .semibold)
+    static let hero = Font.fira(34, .halbfett)
     /// Einheit bzw. Beschriftung neben der großen Zahl („Min.", „%", „Timer").
-    static let heroUnit = Font.system(size: 13, weight: .semibold)
+    static let heroUnit = Font.fira(14, .halbfett)
     /// Titel im geöffneten Player — eine Stufe über `title`, weil Titel und
     /// Cover dort die Hauptsache sind.
-    static let headline = Font.system(size: 14, weight: .semibold)
+    static let headline = Font.fira(14, .halbfett)
     /// Künstler unter dem Player-Titel.
-    static let body = Font.system(size: 13)
+    static let body = Font.fira(14)
     /// Erste Zeile eines Panels: Titel, Dateiname, Fach.
-    static let title = Font.system(size: 13, weight: .semibold)
+    static let title = Font.fira(14, .halbfett)
     /// Zweite Zeile: was darunter erklärt wird. Nie kleiner als 11 pt.
-    static let subtitle = Font.system(size: 11)
+    static let subtitle = Font.fira(12)
     /// Werte in einer Zeile (Prozente, Restzeiten).
-    static let value = Font.system(size: 12, weight: .medium)
+    static let value = Font.fira(13, .mittel)
     /// Beiläufige Angabe neben einem Wert (Programmname neben der Last).
-    static let caption = Font.system(size: 11, weight: .medium)
+    static let caption = Font.fira(12, .mittel)
     /// Beschriftung kleiner Knöpfe.
-    static let button = Font.system(size: 12, weight: .semibold)
+    static let button = Font.fira(13, .halbfett)
 }
 
 /// Helligkeitsstufen für Text und Symbole auf der schwarzen Insel.

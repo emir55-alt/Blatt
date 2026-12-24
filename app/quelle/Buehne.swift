@@ -127,7 +127,7 @@ struct Kopfzeile: View {
                             Text(s.quelle.deletingPathExtension().lastPathComponent).lineLimit(1).truncationMode(.middle).frame(maxWidth: 200).fixedSize(horizontal: true, vertical: false)
                             if s.m.geaendert { Circle().fill(Farbe.offen).frame(width: 6, height: 6).transition(.scale).accessibilityLabel(T("Nicht gesichert", "Unsaved")) }
                         }
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.fira(14, .halbfett))
                         .opacity(vorn ? 1 : 0.45)
                         .frame(height: 30).contentShape(Rectangle())
                     }
@@ -200,7 +200,7 @@ struct Zeigehilfen: View {
                                 .frame(width: kopiert == c.id ? 12 : 0, height: 10)
                             Text(kopiert == c.id ? T("Kopiert", "Copied") : T("Code kopieren", "Copy Code")).contentTransition(.interpolate)
                         }
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.fira(13, .halbfett))
                         .padding(.horizontal, 12).frame(height: 28)
                         .dunklesGlas(10)
                     }
@@ -228,11 +228,11 @@ struct Zeigehilfen: View {
         return ZStack(alignment: .bottomTrailing) {
             if let bild = v.bild {
                 Image(decorative: bild, scale: 2).resizable()
-                Text(v.seite).font(.system(size: 30, weight: .semibold).width(.compressed)).tracking(-0.5)
+                Text(v.seite).font(.fira(30, .schmal)).tracking(-0.5)
                     .foregroundStyle(.white).padding(.horizontal, 10).frame(height: 36)
                     .background(.black, in: .rect(cornerRadius: 9)).padding(10)
             } else {
-                Text(v.text).font(.system(size: 13, weight: .medium)).lineLimit(2).foregroundStyle(.white).padding(14)
+                Text(v.text).font(.fira(14, .mittel)).lineLimit(2).foregroundStyle(.white).padding(14)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).background(.black)
             }
         }

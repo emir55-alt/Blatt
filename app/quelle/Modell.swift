@@ -317,7 +317,8 @@ import PDFKit
                 passeAn(&k)
                 kaesten[i] = k
             }
-            merkeVorgabe(kaesten[i].stil)
+            // Ein Häkchen hat die Größe seines Kästchens, die gilt nicht fürs nächste Textfeld.
+            if kaesten[i].art == .haken { aendern(&vorgabe) } else { merkeVorgabe(kaesten[i].stil) }
         } else if let i = index(wahl) {
             aendere(titel) { aendern(&kaesten[i].stil) }
         } else {

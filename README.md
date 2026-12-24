@@ -17,6 +17,8 @@
 
 ![A worksheet opens from the shelf, two formulas are typed and typeset, a text box is made narrower and dragged, then a sentence is highlighted](bilder/film.webp)
 
+<p align="center"><a href="https://github.com/emir55-alt/Blatt/releases/latest/download/Blatt-showcase.mp4"><b>The whole tour, 52 seconds, with sound</b></a></p>
+
 I pulled a text box wider, and the PDF editor decided I wanted to type. So I wrote Blatt.
 
 *Blatt* is German for sheet of paper, and for leaf. The zebra is neither. It was hired for its expression.
@@ -36,7 +38,7 @@ I pulled a text box wider, and the PDF editor decided I wanted to type. So I wro
 
 ## Install
 
-1. Download `Blatt-0.3.zip` from the [latest release](https://github.com/emir55-alt/Blatt/releases/latest), unzip it and move **Blatt** to Applications.
+1. Download `Blatt-0.4.zip` from the [latest release](https://github.com/emir55-alt/Blatt/releases/latest), unzip it and move **Blatt** to Applications.
 2. Open it once. macOS will refuse, because the app is not notarized by Apple.
 3. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
 
@@ -48,7 +50,7 @@ To make it your default, select a PDF in Finder, press ⌘I, choose Blatt under 
 
 ### Writes on paper
 
-Click an empty spot and type. Drag the box anywhere, onto the next page too. Pen, checkmarks and real form fields are there as well. Sign on the trackpad with your finger or from a photo of your signature, and Blatt keeps it for next time.
+Click an empty spot and type. Drag the box anywhere, onto the next page too. Pen, checkmarks and real form fields are there as well. Forms that are only printed work too, even scanned ones: click near a line, a cell or a checkbox, and your text sits on the line and your checkmark lands in the box. Sign on the trackpad with your finger or from a photo of your signature, and Blatt keeps it for next time.
 
 | Type math like text | Forms and signatures |
 |---|---|
@@ -116,10 +118,11 @@ The pen is `S` for *Stift*, the checkmark `H` for *Häkchen*. The zebra speaks G
 
 ## Good to know
 
-- **It's version 0.3.** Keep a copy of anything you can't lose, as you would with any young editor.
+- **It's version 0.4.** Keep a copy of anything you can't lose, as you would with any young editor.
 - **Your text boxes are editable in Blatt only.** Other programs show them and can move them, but not change the text.
 - **Protected PDFs** can only be saved as a copy, and they don't appear on the shelf.
 - **Crash recovery** can miss the last second. It skips password-protected files, so their contents never land on disk unprotected.
+- **Printed forms**: very narrow or very tall cells don't snap. Your text then stays where you clicked.
 - Text recognition is set to German and English.
 - Curly quotes in printed code are copied as curly quotes. Links into other files don't open.
 - There is no light window, no redaction, and it's macOS only. The code comments are German.
@@ -155,12 +158,13 @@ BLATT_APP=$PWD/Blatt.app python3 rauch.py $(mktemp -d)          # open, write, s
 BLATT_APP=$PWD/Blatt.app python3 rettung_test.py $(mktemp -d)   # crash recovery
 BLATT_APP=$PWD/Blatt.app python3 bild_test.py $(mktemp -d)      # images
 BLATT_APP=$PWD/Blatt.app python3 sprache_test.py $(mktemp -d)   # English and German
+BLATT_APP=$PWD/Blatt.app python3 einrast_test.py $(mktemp -d)   # snapping in printed forms
 ```
 
 </details>
 
 ## License
 
-[AGPL-3.0](LICENSE), because Blatt is built on MuPDF, which is too. The licences of all libraries ship inside the app.
+[AGPL-3.0](LICENSE), because Blatt is built on MuPDF, which is too. The licences of all libraries ship inside the app. The interface is set in [Fira Sans](https://github.com/mozilla/Fira), under the SIL Open Font License.
 
 Thanks to [Recto](https://github.com/by-sunny/recto), a friend's PDF reader, for good ideas about margin notes.

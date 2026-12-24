@@ -28,7 +28,7 @@ final class NotizAnsicht: NSTextView {
         let absatz = NSMutableParagraphStyle()
         absatz.alignment = rechts ? .right : .left
         absatz.lineHeightMultiple = 1.08
-        let art: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: groesse), .paragraphStyle: absatz,
+        let art: [NSAttributedString.Key: Any] = [.font: NSFont.fira(groesse), .paragraphStyle: absatz,
                                                    .foregroundColor: NSColor(white: Nacht.an ? 0.86 : 0.13, alpha: 1)]
         if string != text { string = text }
         textStorage?.setAttributes(art, range: NSRange(location: 0, length: (string as NSString).length))
@@ -37,7 +37,7 @@ final class NotizAnsicht: NSTextView {
         textContainer?.size = CGSize(width: breite, height: 1_000_000)
         layoutManager?.ensureLayout(for: textContainer!)
         needsDisplay = true
-        let zeile = layoutManager!.defaultLineHeight(for: .systemFont(ofSize: groesse)) * 1.08
+        let zeile = layoutManager!.defaultLineHeight(for: .fira(groesse)) * 1.08
         var h = layoutManager!.usedRect(for: textContainer!).height
         if layoutManager!.extraLineFragmentRect.height > 0, !string.isEmpty { h = max(h, layoutManager!.extraLineFragmentRect.maxY) }
         return max(zeile, h)

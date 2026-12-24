@@ -25,6 +25,7 @@ else
 fi
 mkdir -p "$A/Resources"
 PATH="$HOME/.cargo/bin:$PATH" python3 lizenzen.py "$A/Resources/THIRD_PARTY_LICENSES.txt"   # AGPL, FreeType und IJG verlangen, dass die Texte mitreisen
+mkdir -p "$A/Resources/Schriften" && cp -f schriften/*.ttf "$A/Resources/Schriften/"
 SYMBOL=
 if [[ -e symbol/Blatt.icns ]]; then
   mkdir -p "$A/Resources"
@@ -42,9 +43,10 @@ cat > "$A/Info.plist" <<P
 $SYMBOL
 <key>CFBundleExecutable</key><string>blatt</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.3</string>
+<key>CFBundleShortVersionString</key><string>0.4</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>de</string><string>en</string></array>
+<key>ATSApplicationFontsPath</key><string>Schriften</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>CFBundleDocumentTypes</key><array><dict>
