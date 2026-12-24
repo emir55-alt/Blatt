@@ -1,0 +1,5 @@
+app/kern/target/
+app/Blatt.app/
+*.bak-*
+__pycache__/
+.DS_Store
