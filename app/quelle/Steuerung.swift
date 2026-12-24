@@ -80,7 +80,7 @@ final class Steuerung {
         beobachter.append(z.addObserver(forName: NSScrollView.didEndLiveScrollNotification, object: rolle, queue: nil) { [weak self] _ in
             MainActor.assumeIsolated { self?.rollt = false }
         })
-        (rolle.contentView as? MittelClip)?.breiteNeu = { [weak self] in self?.neueBreite() }
+        (rolle.contentView as? MittelClip)?.breiteNeu = { [weak self] in self?.lege(); self?.neueBreite() }     // unter Last kommt die Breite erst nach dem ersten `lege`
         flaeche.zeigerBei = { [weak self] in self?.zeiger($0) }
         rolle.contentView.postsFrameChangedNotifications = true
         flaeche.folge = { [weak self] in self?.folge($0) }

@@ -239,7 +239,11 @@ extension Blattflaeche {
         notizen.weg()
     }
 
-    func markenNacht() { markenLagen.values.forEach { $0.wechsle() }; notizen.wechsle() }
+    func markenNacht() {
+        markenLagen.values.forEach { $0.wechsle() }; notizen.wechsle()
+        for v in [eingabe, formEingabe?.rolle].compactMap({ $0 }) { Nacht.stelle(v) }
+        auswahl.zeichne()
+    }
 
     func marke(bei p: CGPoint) -> Kasten? {
         guard let i = m.seiten.seite(bei: p) else { return nil }

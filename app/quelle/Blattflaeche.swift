@@ -25,7 +25,7 @@ final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
     var formEingabe: (nr: Int, text: NSTextView, rolle: NSScrollView, vorher: String)?
     var formBild: [Int: String] = [:]       // was Blatt je Seite zuletzt an Formularwerten gezeichnet hat
 
-    private var eingabe: NSTextView?
+    private(set) var eingabe: NSTextView?
     private var eingabeStil = Stil()
     private var eingabeMathe = Mathewahl.auto
     var kontextMenue: NSMenu?
@@ -154,10 +154,10 @@ final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
         gleicheMarken()
 
         if let k = m.gewaehlt, k.marke == nil, m.werkzeug == .auswahl {
-            // Beim Schreiben nur der Rahmen: so sieht man, in welchem der beiden Zustände man ist.
-            auswahl.setze(wahlRahmen(k), lage: m.lage(k), dreh: k.dreh ?? 0, griffe: m.tippt ? [] : griffe(k), punkt: punkt)
+            // Beim Schreiben dünne Klammern ohne Griffe: so sieht man, in welchem der beiden Zustände man ist.
+            auswahl.setze(wahlRahmen(k), von: k.id, lage: m.lage(k), dreh: k.dreh ?? 0, griffe: m.tippt ? [] : griffe(k), schreibt: m.tippt, punkt: punkt)
         } else {
-            auswahl.isHidden = true
+            auswahl.geh()
         }
         if let e = eingabe, let k = m.gewaehlt {
             if k.stil != eingabeStil || k.mathe != eingabeMathe, let lm = e.layoutManager as? SatzLayout {
@@ -649,6 +649,7 @@ final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
         t.typingAttributes = Satz.attribute(k.inhalt)
         t.insertionPointColor = .black
         t.clipsToBounds = false
+        t.wantsLayer = true; t.layerUsesCoreImageFilters = true; Nacht.stelle(t)
         t.delegate = self
         tippUndo.removeAllActions()
         eingabe = t

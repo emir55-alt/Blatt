@@ -23,13 +23,16 @@ nonisolated enum Nacht {
 
     /// Eigene Felder liegen als Ansichten über dem Papier, sie wechseln mit einem Filter.
     @MainActor static func stelle(_ v: NSView) {
-        guard an, let f = CIFilter(name: "CIColorMatrix") else { v.layer?.filters = nil; return }
+        guard an, let f = CIFilter(name: "CIColorMatrix") else { v.layer?.filters = nil; v.layer?.shouldRasterize = false; return }
         for (n, name) in ["inputRVector", "inputGVector", "inputBVector"].enumerated() {
             let z = (0..<3).map { (n == $0 ? 0.8 : 0) - 1.6 * gewicht[$0] }
             f.setValue(CIVector(x: z[0], y: z[1], z: z[2], w: 0), forKey: name)
         }
         f.setValue(CIVector(x: 0.91, y: 0.91, z: 0.91, w: 0), forKey: "inputBiasVector")
         v.layer?.filters = [f]
+        // Sonst rechnet der Filter in Punkten und die Schrift wird weich.
+        // shortcut: fest vierfach, ab etwa doppelter Größe leicht weich; an die Vergrößerung koppeln, falls es stört
+        v.layer?.rasterizationScale = 4; v.layer?.shouldRasterize = true
     }
 }
 

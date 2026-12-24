@@ -104,6 +104,7 @@ final class Probe {
 
     private func rechtsklick(_ p: CGPoint, strg: Bool) {
         trifft = fenster.contentView!.superview!.hitTest(p).map { String(describing: type(of: $0)) } ?? "nichts"
+        s.flaeche.kontextMenue = nil      // sonst nimmt `waehle` nach einem Klick ohne Menü das alte
         fenster.sendEvent(maus(strg ? .leftMouseDown : .rightMouseDown, p, 1, strg ? .control : []))
         fenster.sendEvent(maus(strg ? .leftMouseUp : .rightMouseUp, p, 1, strg ? .control : []))
     }

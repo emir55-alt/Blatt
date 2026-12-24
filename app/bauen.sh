@@ -42,7 +42,7 @@ cat > "$A/Info.plist" <<P
 $SYMBOL
 <key>CFBundleExecutable</key><string>blatt</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.2</string>
+<key>CFBundleShortVersionString</key><string>0.3</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>de</string><string>en</string></array>
 <key>LSMinimumSystemVersion</key><string>26.0</string>

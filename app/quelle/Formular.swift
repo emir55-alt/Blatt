@@ -247,6 +247,7 @@ extension Blattflaeche {
             t.textContainer?.size = NSSize(width: 100_000, height: 100_000)
         }
         rolle.documentView = t
+        rolle.wantsLayer = true; rolle.layerUsesCoreImageFilters = true; Nacht.stelle(rolle)
         t.delegate = self
         tippUndo.removeAllActions()
         formEingabe = (n, t, rolle, m.werte[f.name] ?? "")

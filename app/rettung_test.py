@@ -493,6 +493,19 @@ def passwort():
     a.fertig()
 
 
+def oeffnen():
+    """Sechs Starts zugleich: Kommt die Fensterbreite spät, blieb die Seite früher klein bei Zoom 1 stehen."""
+    def zoom(n):
+        a = Blatt()
+        a.auf(pdf(f"oeffnen{n}.pdf"))
+        z = a("stand")["zoom"]
+        a.fertig()
+        return z
+    with ThreadPoolExecutor(6) as viele:
+        zooms = list(viele.map(zoom, range(24)))
+    pruefe("24 Starts unter Last, jede Seite in Lesegröße", all(z > 1.3 for z in zooms), zooms)
+
+
 def tempo():
     p = f"{ORDNER}/tempo.pdf"
     if "BLATT_BUCH" not in os.environ:
@@ -551,6 +564,8 @@ try:
     with ThreadPoolExecutor(4) as pool:
         for aus in pool.map(laufe, [f for f in ALLE if not wahl or f.__name__ in wahl]):
             print(aus, end="", flush=True)
+    if not wahl or "oeffnen" in wahl:
+        print(laufe(oeffnen), end="")
     if not wahl or "tempo" in wahl:          # allein, sonst misst man die anderen mit
         print(laufe(tempo), end="")
 finally:

@@ -196,47 +196,80 @@ enum Griff: String, CaseIterable {
     }
 }
 
-/// Rahmen und Griffe um das gewählte Feld. Bei jeder Vergrößerung gleich groß auf dem Bildschirm.
+/// Klammern um das gewählte Feld: vier Ecken schnappen von außen heran, beim Schreiben laufen sie mit dem Text mit,
+/// ausgewählt werden sie kräftiger und bekommen Griffe an den Seiten. Bei jeder Vergrößerung gleich groß auf dem Bildschirm.
 final class AuswahlAnsicht: NSView {
-    static let luft: CGFloat = 16
     static let sand = NSColor(srgbRed: 0.83, green: 0.66, blue: 0.30, alpha: 1)
+    private let saum = CAShapeLayer(), tinte = CAShapeLayer()      // der Saum in Papierfarbe trennt die Klammern von Text und Bildern
+    private var wer: UUID?
     private var rahmen = CGRect.zero
-    private var griffe: [Griff] = []
+    private var text = false
     private var punkt: CGFloat = 1      // ein Bildschirmpunkt in Flächeneinheiten
     private var dreh = 0
+    private lazy var da: Feder = feder()                           // sichtbar
+    private lazy var fest: Feder = feder()                         // 0 schreibt, 1 ausgewählt
+    private lazy var breit: Feder = feder()                        // was dem getippten Text noch fehlt
+    private lazy var hoch: Feder = feder()
+    private func feder() -> Feder { Feder(self) { [weak self] _ in self?.zeichne() } }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        layerContentsRedrawPolicy = .onSetNeedsDisplay
+        isHidden = true
+        for l in [saum, tinte] { l.fillColor = nil; l.lineCap = .round; l.lineJoin = .round; layer?.addSublayer(l) }
+        da.fertig = { [weak self] in if let self, da.ziel == 0 { isHidden = true; wer = nil } }
     }
     required init?(coder: NSCoder) { fatalError() }
     override var isFlipped: Bool { true }
 
     /// `f` ist der aufrechte Rahmen, `lage` dreht ihn auf die Fläche.
-    func setze(_ f: CGRect, lage: CGAffineTransform, dreh d: Int, griffe g: [Griff], punkt s: CGFloat) {
-        let aussen = f.applying(lage).insetBy(dx: -Self.luft * s, dy: -Self.luft * s)
-        if f.size != rahmen.size || g != griffe || s != punkt || d != dreh || isHidden { needsDisplay = true }
-        rahmen = f; griffe = g; punkt = s; dreh = d; isHidden = false
-        frame = aussen
+    func setze(_ f: CGRect, von id: UUID, lage: CGAffineTransform, dreh d: Int, griffe g: [Griff], schreibt: Bool, punkt s: CGFloat) {
+        let neu = id != wer, dw = f.width - rahmen.width, dh = f.height - rahmen.height
+        wer = id; rahmen = f; punkt = s; dreh = d; isHidden = false
+        frame = f.applying(lage)
+        text = schreibt || g.contains(.links)
+        let ziel: CGFloat = g.isEmpty ? 0 : 1
+        if neu { breit.setze(0); hoch.setze(0); fest.setze(ziel); da.setze(0) }
+        else if schreibt {
+            // Nie weiter zurück als der Vorlauf, sonst stünde eingefügter Text auf der Klammer.
+            if dw != 0 { breit.zu(0, ab: max(breit.wert - dw, -10 * s), dauer: 0.3, sprung: 0.22) }
+            if dh != 0 { hoch.zu(0, ab: max(hoch.wert - dh, -4 * s), dauer: 0.3, sprung: 0.22) }
+        } else if dw != 0 || dh != 0 { breit.setze(0); hoch.setze(0) }      // unter der Maus folgt der Rahmen sofort
+        if fest.ziel != ziel, da.wert < 0.3 { fest.setze(ziel) }     // ein neues Feld wird erst gewählt, dann beschrieben
+        if fest.ziel != ziel { fest.zu(ziel, dauer: 0.3, sprung: 0.32) }
+        if da.ziel != 1 { da.zu(1, dauer: 0.38, sprung: 0.28) }
+        zeichne()
     }
 
-    override func draw(_ dirty: NSRect) {
-        let s = punkt
-        let f = CGRect(x: -rahmen.width / 2, y: -rahmen.height / 2, width: rahmen.width, height: rahmen.height)
-        let c = NSGraphicsContext.current!.cgContext
-        c.translateBy(x: bounds.midX, y: bounds.midY)
-        c.concatenate(.viertel(dreh))
-        Self.sand.setStroke()
-        let linie = NSBezierPath(roundedRect: f, xRadius: 3 * s, yRadius: 3 * s)
-        linie.lineWidth = 1.5 * s; linie.stroke()
-        for g in griffe {
-            let p = g.punkt(f)
-            let r = g.seitlich ? CGRect(x: p.x - 2.75 * s, y: p.y - 6 * s, width: 5.5 * s, height: 12 * s)
-                               : CGRect(x: p.x - 4.5 * s, y: p.y - 4.5 * s, width: 9 * s, height: 9 * s)
-            let form = NSBezierPath(roundedRect: r, xRadius: r.width / 2, yRadius: r.width / 2)
-            NSColor.white.setFill(); form.fill()
-            form.lineWidth = 1.5 * s; form.stroke()
+    func geh() {
+        guard !isHidden, da.ziel != 0 else { return }
+        da.zu(0, dauer: 0.22)
+    }
+
+    func zeichne() {
+        guard !isHidden else { return }
+        let s = punkt, v = da.wert, p = max(0, fest.wert)
+        let ab = ((1 - v) * 20 + p * 2) * s, l = (9 - p * 2.5) * s, r = 4 * s
+        // Beim Schreiben etwas Vorlauf nach rechts, damit schneller Text nicht über die Klammer läuft.
+        let f = CGRect(x: -rahmen.width / 2, y: -rahmen.height / 2,
+                       width: max(0, rahmen.width + breit.wert) + (text ? max(0, 1 - p) * 8 * s : 0), height: max(0, rahmen.height + hoch.wert)).insetBy(dx: -ab, dy: -ab)
+        let w = CGMutablePath()
+        for (x, y, dx, dy) in [(f.minX, f.minY, 1.0, 1.0), (f.maxX, f.minY, -1, 1), (f.maxX, f.maxY, -1, -1), (f.minX, f.maxY, 1, -1)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
+            w.move(to: CGPoint(x: x, y: y + dy * l)); w.addLine(to: CGPoint(x: x, y: y + dy * r))
+            w.addQuadCurve(to: CGPoint(x: x + dx * r, y: y), control: CGPoint(x: x, y: y))
+            w.addLine(to: CGPoint(x: x + dx * l, y: y))
         }
+        if text, p > 0.05 {
+            for x in [f.minX, f.maxX] { w.move(to: CGPoint(x: x, y: f.midY - 3 * p * s)); w.addLine(to: CGPoint(x: x, y: f.midY + 3 * p * s)) }
+        }
+        var t = CGAffineTransform.viertel(dreh).concatenating(CGAffineTransform(translationX: bounds.midX, y: bounds.midY))
+        let weg = w.copy(using: &t)
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        layer?.opacity = Float(min(1, max(0, v)))
+        for (e, breite, farbe) in [(saum, 5.5 + p, Nacht.papier), (tinte, 2 + p * 0.8, CGColor(gray: Nacht.an ? 0.95 : 0, alpha: 1))] {
+            e.path = weg; e.lineWidth = breite * s; e.strokeColor = farbe
+            e.contentsScale = (window?.backingScaleFactor ?? 2) / s
+        }
+        CATransaction.commit()
     }
 }
