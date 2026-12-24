@@ -17,7 +17,7 @@
 
 ![A worksheet opens from the shelf, two formulas are typed and typeset, a text box is made narrower and dragged, then a sentence is highlighted](bilder/film.webp)
 
-<p align="center"><a href="https://github.com/emir55-alt/Blatt/releases/latest/download/Blatt-showcase.mp4"><b>The whole tour, 52 seconds, with sound</b></a></p>
+<p align="center"><a href="https://github.com/emir55-alt/Blatt/releases/latest/download/Blatt-showcase.mp4"><b>The whole tour, 38 seconds, with sound</b></a></p>
 
 I pulled a text box wider, and the PDF editor decided I wanted to type. So I wrote Blatt.
 
@@ -166,5 +166,7 @@ BLATT_APP=$PWD/Blatt.app python3 einrast_test.py $(mktemp -d)   # snapping in pr
 ## License
 
 [AGPL-3.0](LICENSE), because Blatt is built on MuPDF, which is too. The licences of all libraries ship inside the app. The interface is set in [Fira Sans](https://github.com/mozilla/Fira), under the SIL Open Font License.
+
+Music in the video: ["Dance the Night Away"](https://freemusicarchive.org/music/beat-mekanik/single/dance-the-night-away) by Beat Mekanik, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened.
 
 Thanks to [Recto](https://github.com/by-sunny/recto), a friend's PDF reader, for good ideas about margin notes.
