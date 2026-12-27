@@ -221,7 +221,7 @@ extension Blattflaeche {
             let v = markenLagen[seite] ?? {
                 let v = MarkierungsAnsicht(frame: m.seiten.flaeche(seite))
                 markenLagen[seite] = v
-                addSubview(v, positioned: .above, relativeTo: seitenAnsichten.first)
+                addSubview(v, positioned: .above, relativeTo: papier)
                 return v
             }()
             let r = m.seiten.flaeche(seite)

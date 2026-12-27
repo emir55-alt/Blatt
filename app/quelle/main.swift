@@ -71,9 +71,11 @@ final class App: NSObject, NSApplicationDelegate {
         let b = Blattfenster(self)
         vorn = b
         if testbetrieb {
-            // Nie auf dem Bildschirm des Nutzers: ohne zweiten Bildschirm gibt es kein Fenster.
-            guard NSScreen.screens.count > 1, let s = NSScreen.screens.last else { exit(2) }
+            // Nie auf dem Bildschirm des Nutzers: ohne zweiten Bildschirm gibt es kein Fenster. Nur BLATT_SCHIRM=haupt erlaubt ihn, für echte 120 Hz.
+            let haupt = ProcessInfo.processInfo.environment["BLATT_SCHIRM"] == "haupt"
+            guard haupt || NSScreen.screens.count > 1, let s = haupt ? NSScreen.screens.first : NSScreen.screens.last else { exit(2) }
             b.fenster.setFrameOrigin(NSPoint(x: s.frame.minX + 80, y: s.frame.minY + 80))
+            if haupt { b.fenster.level = .floating }     // verdeckt stünde der Takt still
             probe = Probe(self)
         } else {
             b.fenster.center()

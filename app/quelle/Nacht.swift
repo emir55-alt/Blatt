@@ -1,5 +1,6 @@
 // Dunkles Papier: Die Helligkeit dreht sich um, die Farbtöne bleiben. Rot bleibt Rot, Papier wird fast schwarz.
 import AppKit
+import SwiftUI
 import Accelerate
 
 nonisolated enum Nacht {
@@ -37,4 +38,12 @@ nonisolated enum Nacht {
 }
 
 /// „Bewegung reduzieren“ in den Bedienungshilfen.
-var bewegungRuhig: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || ProcessInfo.processInfo.environment["BLATT_RUHIG"] != nil }
+var bewegungRuhig: Bool { ruhigImTest || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+/// Einmal gelesen: `environment` baut bei jedem Zugriff das ganze Verzeichnis neu, und gefragt wird in jedem Bild.
+private let ruhigImTest = ProcessInfo.processInfo.environment["BLATT_RUHIG"] != nil
+
+extension View {
+    /// Der Text wechselt sofort, nur sein Platz bewegt sich mit. Sonst zeichnet SwiftUI ihn auf dem Hauptthread in jedem Bild neu
+    /// und wartet dabei auf den Bildschirm, bis zu 13 ms für eine einzige Zeile.
+    func festerText() -> some View { transaction { $0.animation = nil }.geometryGroup() }
+}

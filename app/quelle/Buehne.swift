@@ -57,6 +57,7 @@ struct Leseplatz: View {
                     else { Gliederung(s: s, liste: liste, unterWahl: !marken.isEmpty).transition(wechsel(-26)) }
                     if !marken.isEmpty { Spaltenwahl(s: s, gliederung: !liste.isEmpty, marken: true) }
                 }
+                    .compositingGroup()     // eine Ebene blendet, statt jede Zeile in jedem Bild neu zu zeichnen
                     .opacity(da ? 1 : 0).offset(x: da || bewegungRuhig ? 0 : -26).blur(radius: da ? 0 : 6)
                     .allowsHitTesting(da)
                     .animation(bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.panelIn, value: da)
@@ -137,6 +138,7 @@ struct Kopfzeile: View {
                     .transition(.blurReplace)
                 }
             }
+            .compositingGroup()
             .opacity(lage.regal ? 0 : 1).offset(y: lage.regal && !bewegungRuhig ? -14 : 0)
             .allowsHitTesting(!lage.regal)
             Spacer(minLength: 0)

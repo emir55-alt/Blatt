@@ -30,14 +30,15 @@ final class Feder: NSObject {
         // Ohne sichtbares Fenster steht der Takt des Bildschirms still, dann gleich ans Ziel.
         guard !bewegungRuhig, let ansicht, ansicht.window?.occlusionState.contains(.visible) == true else { setze(z); fertig(); return }
         guard link == nil else { return }
-        zuletzt = CACurrentMediaTime()
+        zuletzt = 0
         link = ansicht.displayLink(target: self, selector: #selector(takt))
         link?.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
         link?.add(to: .main, forMode: .common)
     }
 
     @objc private func takt(_ l: CADisplayLink) {
-        let jetzt = CACurrentMediaTime(), dt = min(jetzt - zuletzt, 0.05)
+        // Gerechnet wird für den Augenblick, in dem das Bild zu sehen ist. Wann der Hauptthread drankommt, schwankt.
+        let jetzt = l.targetTimestamp, dt = zuletzt == 0 ? l.targetTimestamp - l.timestamp : min(jetzt - zuletzt, 0.05)
         zuletzt = jetzt
         let schritte = max(1, Int(dt * 960))
         let h = CGFloat(dt) / CGFloat(schritte)

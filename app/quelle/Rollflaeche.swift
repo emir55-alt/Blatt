@@ -34,6 +34,8 @@ struct Rollflaeche: NSViewRepresentable {
     let rolle: NSScrollView
     func makeNSView(context: Context) -> NSScrollView { rolle }
     func updateNSView(_ v: NSScrollView, context: Context) {}
+    /// Sonst misst SwiftUI über Auto Layout und läuft dafür durch jede Seite des Dokuments.
+    func sizeThatFits(_ p: ProposedViewSize, nsView: NSScrollView, context: Context) -> CGSize? { p.replacingUnspecifiedDimensions() }
 
     static func baue(_ flaeche: Blattflaeche) -> NSScrollView {
         let s = NSScrollView()

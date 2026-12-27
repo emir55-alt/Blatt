@@ -165,8 +165,8 @@ struct Regal: View {
             if let u = l.gewaehlt {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(u.name.replacingOccurrences(of: "_", with: " "))
-                        .font(.fira(66, .halbfett)).tracking(-0.5).lineLimit(1).minimumScaleFactor(0.55)
-                    Text(weiter(u)).font(.fira(19, .mittel)).opacity(0.62)
+                        .font(.fira(66, .halbfett)).tracking(-0.5).lineLimit(1).minimumScaleFactor(0.55).festerText()
+                    Text(weiter(u)).font(.fira(19, .mittel)).opacity(0.62).festerText()
                 }
                 .id(u.id).transition(.blurReplace(.upUp))
             } else {

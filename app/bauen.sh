@@ -12,7 +12,7 @@ A="$APP/Contents"
 [[ -f kern/Cargo.toml ]] && (cd kern && PATH="$HOME/.cargo/bin:$PATH" cargo build --release)
 NEU=$(mktemp -d)
 trap 'rm -rf "$NEU"' EXIT
-swiftc -O -swift-version 5 -default-isolation MainActor -sdk "$SDK" -target arm64-apple-macos26.0 \
+swiftc -O -wmo -num-threads 8 -swift-version 5 -default-isolation MainActor -sdk "$SDK" -target arm64-apple-macos26.0 \
   quelle/*.swift quelle/notch/*.swift quelle/Satzmodul/*.swift -o "$NEU/blatt"
 mkdir -p "$A/MacOS"
 mv -f "$NEU/blatt" "$A/MacOS/blatt"      # ersetzen statt überschreiben: eine laufende App bleibt heil
@@ -43,7 +43,7 @@ cat > "$A/Info.plist" <<P
 $SYMBOL
 <key>CFBundleExecutable</key><string>blatt</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.4</string>
+<key>CFBundleShortVersionString</key><string>0.5</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>de</string><string>en</string></array>
 <key>ATSApplicationFontsPath</key><string>Schriften</string>

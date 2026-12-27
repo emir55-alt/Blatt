@@ -11,6 +11,7 @@ final class Probe {
     private var rest = ""
     private var trifft = ""
     private var antwort: Any = ""
+    private var messer: Taktmesser?, gemessen: Any = "läuft"
     private var gehalten: (CGPoint, Int)?        // gedrückt und noch nicht losgelassen, für Bilder mitten im Ziehen
 
     init(_ app: App) {
@@ -117,6 +118,12 @@ final class Probe {
         trifft = ""; antwort = ""
         let rest = String(zeile.dropFirst(befehl.count + 1))
         switch befehl {
+        case "messe":          // messe SEKUNDEN BEFEHL: misst, während der Befehl läuft. „gemessen“ holt das Ergebnis.
+            gemessen = "läuft"
+            messer = Taktmesser(fenster, dauer: Double(t[1])!, s: { [weak self] in self?.app.steuerung }) { [weak self] in self?.gemessen = $0; self?.messer = nil }
+            tue(t.dropFirst(2).joined(separator: " "))
+            return
+        case "gemessen": antwort = gemessen; return
         case "oeffne": app.vorn!.oeffne(URL(fileURLWithPath: rest)); return
         case "schliessen": fenster.performClose(nil); return     // wie ⌘W, das ohne aktives Fenster ins Leere ginge
         case "beenden": NSApp.terminate(nil); return
@@ -254,6 +261,23 @@ final class Probe {
             let e = kuerzel(t[1], cmd: t.contains("cmd"), shift: t.contains("shift"))
             antwort = NSApp.mainMenu!.performKeyEquivalent(with: e)
         case "zoom": s.zoome(z(1))
+        case "rolle":          // rolle TEMPO: nur in „messe“, Punkte je Sekunde, am Ende kehrt es um
+            var v = z(1)
+            messer?.schritt = { [unowned s] dt in
+                let c = s.rolle.contentView, y = c.bounds.minY
+                c.scroll(to: CGPoint(x: c.bounds.minX, y: y + v * min(dt, 0.05)))
+                if abs(c.bounds.minY - y) < 0.01 { v = -v }
+                s.rolle.reflectScrolledClipView(c)
+            }
+        case "zoomfahrt":      // zoomfahrt BIS: nur in „messe“, wie zwei Finger, eine Sekunde hin
+            let ab = s.rolle.magnification, bis = z(1), mitte = CGPoint(x: s.rolle.contentView.bounds.midX, y: s.rolle.contentView.bounds.midY)
+            var t0 = 0.0
+            messer?.schritt = { [unowned s] dt in
+                guard t0 < 1 else { return }
+                t0 = min(1, t0 + min(dt, 0.05))
+                s.rolle.setMagnification(ab + (bis - ab) * t0, centeredAt: mitte)
+                if t0 == 1 { NotificationCenter.default.post(name: NSScrollView.didEndLiveMagnifyNotification, object: s.rolle) }
+            }
         case "notizen": withAnimation(NotchAnimations.panelIn) { s.stand.zeigtMarken = t[1] == "an" }
         case "heft": Markenliste.nachHeft(s)
         case "zeige": s.zeige(Markenliste.baue(s.m)[Int(z(1))])
@@ -346,6 +370,7 @@ final class Probe {
                                     "liest": m.liest, "scans": m.scans, "buecher": app.vorn!.lage.buecher.liste.map(\.url.lastPathComponent), "verzeichnis": m.verzeichnis?.pages.count ?? 0, "kapitel": m.verzeichnis?.outline.count ?? 0,
                                     "druckseite": m.druckseite(m.seite) ?? "", "geoeffnet": s.geoeffnet, "verlauf": [s.zurueckListe.count, s.vorListe.count],
                                     "bilder": s.flaeche.seitenAnsichten.reduce(0) { $0 + $1.bytes }, "gezeichnet": s.flaeche.zeichner.gezeichnet,
+                                    "altePapiere": s.flaeche.papier.subviews.count - s.flaeche.seitenAnsichten.count { $0.superview != nil },
                                     "formular": m.formular.map { [$0.name, $0.type, m.werte[$0.name] ?? ""] }]
         let daten = try! JSONSerialization.data(withJSONObject: stand)
         print("STAND " + String(decoding: daten, as: UTF8.self))

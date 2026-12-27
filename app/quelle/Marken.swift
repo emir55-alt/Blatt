@@ -83,7 +83,7 @@ extension Blattflaeche {
             let v = marken[seite] ?? {
                 let v = MarkenAnsicht(frame: m.seiten.flaeche(seite))
                 marken[seite] = v
-                addSubview(v, positioned: .above, relativeTo: seitenAnsichten.first)    // Seite 1 liegt zuoberst
+                addSubview(v, positioned: .above, relativeTo: papier)
                 return v
             }()
             v.stellen = stellen
@@ -115,7 +115,8 @@ extension Blattflaeche {
 
     func schliesseSuche() {
         m.sucheOffen = false
-        treffer = []; trefferAuf = [:]; m.trefferZahl = 0; m.trefferNr = 0; trefferNr = 0
+        // Die Zahlen im Modell bleiben stehen: Die Leiste zeigt sie noch, während sie ausblendet. `oeffneSuche` zählt neu.
+        treffer = []; trefferAuf = [:]; trefferNr = 0
         markiere()
         window?.makeFirstResponder(self)
     }

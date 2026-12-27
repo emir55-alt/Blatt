@@ -268,6 +268,7 @@ struct DaumenkinoSicht: NSViewRepresentable {
     let s: Steuerung, kapitel: [Int], funde: [Int], marken: [Farbstrich]
     func makeNSView(context: Context) -> Daumenkino { Daumenkino(s) }
     func updateNSView(_ v: Daumenkino, context: Context) { v.setze(kapitel: kapitel, funde: funde, marken: marken) }
+    func sizeThatFits(_ p: ProposedViewSize, nsView: Daumenkino, context: Context) -> CGSize? { p.replacingUnspecifiedDimensions() }
 }
 
 /// Die Seitenzahl beim Blättern, auf Höhe der Hand.

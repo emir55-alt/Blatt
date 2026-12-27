@@ -7,6 +7,7 @@ import PDFKit
 final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
     let m: Modell
     var seitenAnsichten: [SeitenAnsicht] = []
+    let papier = Papierstapel()             // darin hängen nur die Seiten in der Nähe
     private var felder: [UUID: KastenAnsicht] = [:]
     let auswahl = AuswahlAnsicht()
     var marken: [Int: MarkenAnsicht] = [:]
@@ -61,6 +62,7 @@ final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
         super.init(frame: CGRect(origin: .zero, size: m.seiten.flaechenGroesse))
         wantsLayer = true
         appearance = NSAppearance(named: .aqua)      // alles auf dem Papier ist hell
+        addSubview(papier)
         baueSeiten()
         addSubview(auswahl)
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self))
@@ -95,6 +97,7 @@ final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
             // Beides relativ zum Ausschnitt, die Fläche selbst springt.
             let a = vorher[i].offsetBy(dx: -sicht.minX, dy: -sicht.minY), b = clip.convert(v.frame, from: self).offsetBy(dx: -jetzt.minX, dy: -jetzt.minY)
             guard a.intersects(CGRect(origin: .zero, size: sicht.size)) || b.intersects(CGRect(origin: .zero, size: jetzt.size)) else { continue }
+            if v.superview == nil { papier.addSubview(v, positioned: .below, relativeTo: nil) }
             for (weg, d) in [("position.x", a.minX * jetzt.width.verhaeltnis(sicht.width) - b.minX), ("position.y", a.minY * jetzt.width.verhaeltnis(sicht.width) - b.minY)] {
                 let f = CASpringAnimation(perceptualDuration: 0.5, bounce: 0.12)
                 f.keyPath = weg; f.isAdditive = true; f.fromValue = min(1600, max(-1600, d)); f.toValue = 0; f.duration = f.settlingDuration
@@ -104,10 +107,13 @@ final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
     }
 
     func baueSeiten() {
-        seitenAnsichten.forEach { $0.removeFromSuperview() }
+        let davor = seitenAnsichten
+        davor.forEach { $0.removeFromSuperview() }
+        seitenAnsichten = []                // die neue Größe ruft schon `haengeSeiten`, das hängte die alten wieder ein
         setFrameSize(m.seiten.flaechenGroesse)
+        papier.frame = bounds
         // Dieselbe Seite in derselben Lage behält ihr Bild, bis das neue da ist.
-        let alt = Dictionary(zip(gebaut, seitenAnsichten).map { ($0.id, ($0, $1)) }, uniquingKeysWith: { a, _ in a })
+        let alt = Dictionary(zip(gebaut, davor).map { ($0.id, ($0, $1)) }, uniquingKeysWith: { a, _ in a })
         seitenAnsichten = m.blaetter.enumerated().map { i, b in
             let v = SeitenAnsicht(m.seiten, i)
             if let (davor, bild) = alt[b.id], davor == b { v.erbe(bild) }
@@ -115,7 +121,20 @@ final class Blattflaeche: NSView, NSTextViewDelegate, NSMenuItemValidation {
         }
         gebaut = m.blaetter
         zeichner.neueAnsichten()
-        for (i, s) in seitenAnsichten.enumerated() { addSubview(s, positioned: .below, relativeTo: i == 0 ? nil : seitenAnsichten[i - 1]) }
+        haengeSeiten()
+    }
+
+    /// Bei jeder Bewegung läuft AppKit durch alle Ansichten im Fenster. Darum hängen nur die Seiten um den Ausschnitt darin
+    /// und die, die noch ein Bild haben: Das neu zu übergeben kostet mehr, als sie hängen zu lassen.
+    func haengeSeiten() {
+        guard enclosingScrollView != nil, !visibleRect.isEmpty else { return }
+        let da = m.seiten.sichtbar(visibleRect), nah = (da.lowerBound - 4)...(da.upperBound + 4)
+        var vor: NSView?                    // Seite 1 liegt zuoberst, jede weitere unter der vorigen
+        for (i, v) in seitenAnsichten.enumerated() {
+            guard nah.contains(i) || v.bytes > 0 else { if v.superview != nil { v.removeFromSuperview() }; continue }
+            if v.superview == nil { papier.addSubview(v, positioned: vor == nil ? .above : .below, relativeTo: vor) }
+            vor = v
+        }
     }
 
     func zeichneNeu(_ seiten: [Int]) {

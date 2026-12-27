@@ -137,6 +137,7 @@ struct Seitenangabe: View {
                 .font(.fira(13, .mittel)).monospacedDigit().opacity(0.6)
         }
         .fixedSize()
+        .festerText()
         .accessibilityElement(children: .combine)
     }
 }
@@ -145,8 +146,15 @@ struct Seitenangabe: View {
 
 private struct Suchblatt: View {
     let s: Steuerung
-    @State private var steht: Int?
+    @State private var steht = ScrollPosition()
     private var m: Modell { s.m }
+    private static let reihe: CGFloat = 56, rand: CGFloat = 10
+    private func hoehe(_ zahl: Int) -> CGFloat { min(372, CGFloat(zahl) * Self.reihe + 2 * Self.rand) }
+    /// Die Stelle in der Mitte. Gerechnet statt über die Kennung gesucht: Dafür baute SwiftUI jede einzelne Zeile.
+    private func mitte(_ nr: Int, _ zahl: Int) -> CGFloat {
+        let h = hoehe(zahl), ganz = CGFloat(zahl) * Self.reihe + 2 * Self.rand
+        return min(max(0, ganz - h), max(0, Self.rand + (CGFloat(nr) + 0.5) * Self.reihe - h / 2))
+    }
 
     var body: some View {
         let zahl = m.trefferZahl, nr = m.trefferNr - 1
@@ -154,14 +162,13 @@ private struct Suchblatt: View {
             if zahl > 0 {
                 ScrollView {
                     LazyVStack(spacing: 0) {
-                        ForEach(0..<zahl, id: \.self) { i in zeile(i, hier: i == nr).id(i) }
+                        ForEach(0..<zahl, id: \.self) { i in ZStack { zeile(i, hier: i == nr) }.frame(height: Self.reihe) }
                     }
-                    .scrollTargetLayout()
-                    .padding(.vertical, 10)
+                    .padding(.vertical, Self.rand)
                 }
                 .scrollIndicators(.never)
-                .scrollPosition(id: $steht, anchor: .center)
-                .frame(height: min(372, CGFloat(zahl) * 56 + 20))
+                .scrollPosition($steht)
+                .frame(height: hoehe(zahl))
                 .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.09), .init(color: .black, location: 0.93), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
                 .transition(.opacity)
             }
@@ -177,9 +184,9 @@ private struct Suchblatt: View {
         }
         .frame(width: 580)
         .animation(bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.open, value: min(zahl, 7))
-        .onAppear { steht = nr }
-        .onChange(of: nr) { withAnimation(bewegungRuhig ? nil : NotchAnimations.lyricScroll) { steht = nr } }
-        .onChange(of: m.suchtext) { steht = nr }
+        .onAppear { steht.scrollTo(y: mitte(nr, zahl)) }
+        .onChange(of: nr) { withAnimation(bewegungRuhig ? nil : NotchAnimations.lyricScroll) { steht.scrollTo(y: mitte(nr, zahl)) } }
+        .onChange(of: m.suchtext) { steht.scrollTo(y: mitte(nr, zahl)) }
     }
 
     @ViewBuilder private func zeile(_ i: Int, hier: Bool) -> some View {

@@ -23,7 +23,22 @@ enum Kern {
 
     @discardableResult
     static func rufe(_ argumente: [String], passwort: String? = nil) throws -> Antwort {
-        let (daten, code) = try starte(argumente, passwort: passwort)
+        try lies(starte(argumente, passwort: passwort))
+    }
+
+    /// Fängt sofort an. Der Rückgabewert wartet auf die Antwort.
+    static func beginne(_ argumente: [String], passwort: String?) -> () throws -> Antwort {
+        nonisolated(unsafe) var ergebnis: Result<(Data, Int32), Error>!
+        let da = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInteractive).async {
+            ergebnis = Result { try starte(argumente, passwort: passwort) }
+            da.signal()
+        }
+        return { da.wait(); return try lies(ergebnis.get()) }
+    }
+
+    private static func lies(_ aus: (Data, Int32)) throws -> Antwort {
+        let (daten, code) = aus
         guard let a = try? JSONDecoder().decode(Antwort.self, from: daten) else {
             throw Fehler(text: T("Der Teil von Blatt, der PDFs schreibt, ist abgebrochen.", "The part of Blatt that writes PDFs quit unexpectedly."))
         }
@@ -149,11 +164,12 @@ struct Dokument {
     static func lade(_ adresse: URL, passwort: String? = nil) throws -> Dokument {
         let url = adresse.resolvingSymlinksInPath()     // sonst ersetzt das Sichern den Verweis statt der Datei
         guard let daten = try? Data(contentsOf: url) else { throw Fehler(code: "io", text: T("Die Datei lässt sich nicht lesen.", "The file can’t be read.")) }
+        let kern = Kern.beginne(["open", url.path], passwort: passwort)     // neben PDFKit her statt danach
         let pdf = try entsperrt(daten, pfad: url, passwort: passwort)
         guard let seiten = Seiten(pdf) else { throw Fehler(text: T("Die PDF hat keine lesbaren Seiten.", "The PDF has no readable pages.")) }
         var d = Dokument(url: url, seiten: seiten, daten: daten)
         d.passwort = passwort
-        let antwort = try Kern.rufe(["open", url.path], passwort: passwort)
+        let antwort = try kern()
         d.fremde = (antwort.marks ?? []).filter { $0.page >= 0 && $0.page < seiten.zahl && $0.rect.count == 4 }
         d.formular = Formfeld.ordne((antwort.fields ?? []).filter { $0.page >= 0 && $0.page < seiten.zahl && $0.rect.count == 4 })
         for n in antwort.annots ?? [] {

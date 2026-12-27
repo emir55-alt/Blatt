@@ -11,7 +11,7 @@ final class Zeichner {
 
     private unowned let flaeche: Blattflaeche
     private let reihe = DispatchQueue(label: "blatt.zeichner", qos: .userInteractive)
-    private var arbeitet = false
+    private(set) var arbeitet = false
     private var zuletzt: [Int] = []     // Seiten mit Bild, die zuletzt gebrauchten hinten
     private var hoehe: CGFloat = 0, abwaerts = true
     private(set) var gezeichnet = 0
@@ -25,6 +25,7 @@ final class Zeichner {
 
     /// Nach jedem Rollen, Zoomen und Ändern: Fehlt etwas, wird es gezeichnet, das Sichtbare zuerst.
     func gleiche() {
+        flaeche.haengeSeiten()
         guard !arbeitet else { return }
         guard let a = naechster() else { raeume(); return }
         arbeitet = true

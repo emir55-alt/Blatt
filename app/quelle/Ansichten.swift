@@ -1,6 +1,11 @@
 // Die drei Ebenen auf der Zeichenfläche: Seite, Feld, Auswahlrahmen. Reines Zeichnen, keine Bedienung.
 import AppKit
 
+/// Rechnet wie die Fläche, y nach unten.
+final class Papierstapel: NSView {
+    override var isFlipped: Bool { true }
+}
+
 /// Weißes Papier mit dem Bild, das der Zeichner im Hintergrund macht.
 final class SeitenAnsicht: NSView {
     private(set) var fassung = 0        // zählt hoch, wenn das Bild nicht mehr stimmt

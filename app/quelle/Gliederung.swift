@@ -43,9 +43,11 @@ struct Gliederung: View {
     static let breite: CGFloat = 262
     let s: Steuerung, liste: [Eintrag], unterWahl: Bool
     @Namespace private var raum
+    @State private var hier: Int?
+    @State private var zuletzt = Date.distantPast
 
     var body: some View {
-        let hier = Inhaltsliste.jetzt(liste, seite: s.m.seite), kopf = hier.flatMap { h in liste.first { $0.id == h }?.kopf }
+        let jetzt = Inhaltsliste.jetzt(liste, seite: s.m.seite), kopf = hier.flatMap { h in liste.first { $0.id == h }?.kopf }
         // Unterkapitel nur dort, wo man gerade ist.
         let zeigt = liste.filter { !$0.unter || $0.kopf == kopf }
         VStack(spacing: 0) {
@@ -53,7 +55,7 @@ struct Gliederung: View {
                 ScrollView(.vertical) {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(zeigt) { e in
-                            zeile(e, da: e.id == kopf, genau: e.id == hier)
+                            Registerzeile(s: s, e: e, da: e.id == kopf, genau: e.id == hier, raum: raum)
                                 .id(e.id)
                                 .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: -10)), removal: .opacity))
                         }
@@ -67,20 +69,26 @@ struct Gliederung: View {
                     LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 10)
                 })
                 // Passt alles hinein, bleibt das Register stehen. Sonst zieht es mit.
-                .onChange(of: hier, initial: true) { alt, neu in
+                // Fliegen die Kapitel vorbei, springt es mit: Jede neue Bewegung bräche nur die vorige ab.
+                .onChange(of: jetzt, initial: true) { alt, neu in
+                    let schnell = -zuletzt.timeIntervalSinceNow < 0.3
+                    zuletzt = .now
+                    withAnimation(alt == neu || schnell ? nil : bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.lyricScroll) { hier = neu }
                     guard let neu else { return }
-                    if alt == neu { DispatchQueue.main.async { rolle.scrollTo(neu, anchor: UnitPoint(x: 0, y: 0.42)) } }
-                    else { withAnimation(bewegungRuhig ? nil : NotchAnimations.lyricScroll) { rolle.scrollTo(neu, anchor: UnitPoint(x: 0, y: 0.42)) } }
+                    // Erst wenn die Unterkapitel aufgeklappt sind, sonst fehlt am Ende eine Zeile.
+                    DispatchQueue.main.async {
+                        withAnimation(alt == neu || bewegungRuhig || schnell ? nil : NotchAnimations.lyricScroll) { rolle.scrollTo(neu, anchor: UnitPoint(x: 0, y: 0.42)) }
+                    }
                 }
             }
             Text(stand(kopf)).font(.fira(12)).monospacedDigit().foregroundStyle(.white.opacity(0.5))
+                .festerText()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 10).padding(.top, 7)
                 .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.15)).frame(height: 1) }
                 .padding(.horizontal, 12).padding(.bottom, 12)
         }
         .padding(.top, unterWahl ? 90 : 46)
-        .animation(bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.lyricScroll, value: hier)
         .frame(width: Self.breite)
     }
 
@@ -90,8 +98,13 @@ struct Gliederung: View {
         let k = liste.filter { !$0.unter }
         return "\(T("Kapitel", "Chapter")) \((k.firstIndex { $0.id == kopf } ?? 0) + 1) \(von) \(k.count)"
     }
+}
 
-    private func zeile(_ e: Eintrag, da: Bool, genau: Bool) -> some View {
+/// Eine eigene Ansicht, damit beim Blättern nur die zwei Zeilen neu gerechnet werden, die sich ändern.
+private struct Registerzeile: View {
+    let s: Steuerung, e: Eintrag, da: Bool, genau: Bool, raum: Namespace.ID
+
+    var body: some View {
         Button {
             if let y = e.y, let id = Optional(s.m.blaetter[e.seite].id) { s.gehe(zu: id, y: y) } else { s.springe(e.seite) }
         } label: {

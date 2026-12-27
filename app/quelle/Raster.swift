@@ -50,7 +50,8 @@ struct Raster: View {
             }
             .scrollIndicators(.never)
             .scrollPosition($wo)
-            .onScrollGeometryChange(for: ClosedRange<CGFloat>.self) { $0.visibleRect.minY...max($0.visibleRect.minY, $0.visibleRect.maxY) } action: { _, neu in sicht = neu }
+            // In Schritten: Neu ausgewählt wird erst, wenn eine Reihe dazukommen kann, nicht in jedem Bild.
+            .onScrollGeometryChange(for: ClosedRange<CGFloat>.self) { let r = $0.visibleRect; return (r.minY / 100).rounded(.down) * 100...(max(r.minY, r.maxY) / 100).rounded(.up) * 100 } action: { _, neu in sicht = neu }
             .onAppear { wo.scrollTo(y: max(0, platz(s.m.seite).y - g.size.height * 0.4)) }
         }
     }

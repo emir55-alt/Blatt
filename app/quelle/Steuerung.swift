@@ -75,7 +75,7 @@ final class Steuerung {
             },
         ]
         beobachter.append(z.addObserver(forName: NSScrollView.willStartLiveScrollNotification, object: rolle, queue: nil) { [weak self] _ in
-            MainActor.assumeIsolated { self?.gleiter.halt(); self?.rollt = true }
+            MainActor.assumeIsolated { self?.gleiter.halt(); self?.rollt = true; self?.gerollt() }
         })
         beobachter.append(z.addObserver(forName: NSScrollView.didEndLiveScrollNotification, object: rolle, queue: nil) { [weak self] _ in
             MainActor.assumeIsolated { self?.rollt = false }
@@ -149,7 +149,8 @@ final class Steuerung {
         guard !haelt else { return }
         halte()
         let r = flaeche.visibleRect
-        let s = m.seiten.naechste(y: r.minY + r.height * 0.35)
+        // Auf dem Weg zu einem Ziel gilt schon das Ziel, sonst zählen Seitenzahl und Gliederung unterwegs hin und her.
+        let s = m.seiten.naechste(y: (gleiter.laeuft ? gleiter.ziel : r.minY) + r.height * 0.35)
         if m.seite != s { m.seite = s }
         flaeche.gerollt()
         daumen?.folge(position)
@@ -160,7 +161,8 @@ final class Steuerung {
     /// Der schwarze Rand links vom Papier, davon hängt die Gliederung ab.
     func messe() {
         let c = rolle.contentView, r = c.convert(CGRect(origin: .zero, size: m.seiten.flaechenGroesse), from: flaeche)
-        let frei = max(0, ((r.minX - c.bounds.minX) * rolle.magnification).rounded())
+        // Mehr als die Gliederung braucht, zählt nicht: Sonst rechnet die ganze Bühne beim Zoomen in jedem Bild neu.
+        let frei = min(Gliederung.breite, max(0, ((r.minX - c.bounds.minX) * rolle.magnification).rounded()))
         if stand.frei != frei { stand.frei = frei }
     }
 
@@ -260,7 +262,7 @@ final class Steuerung {
         guard let h = flaeche.window?.contentView?.frame.height else { return }
         Nacht.an.toggle()
         let q = flaeche.convert(CGPoint(x: p.x, y: h - p.y), from: nil)
-        for (i, v) in flaeche.seitenAnsichten.enumerated() { v.wechsle(ab: v.convert(q, from: flaeche)); m.seiten.verwerfeBild(i) }
+        for (i, v) in flaeche.seitenAnsichten.enumerated() { v.wechsle(ab: CGPoint(x: q.x - v.frame.minX, y: q.y - v.frame.minY)); m.seiten.verwerfeBild(i) }
         for v in flaeche.subviews where v is KastenAnsicht { Nacht.stelle(v) }
         flaeche.markenNacht()
         flaeche.zeichner.gleiche()

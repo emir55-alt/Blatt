@@ -31,6 +31,8 @@ final class Seiten {
     /// Linke obere Ecke jeder Seite auf der Zeichenfläche.
     private var ursprung: [CGPoint] = []
     private(set) var flaechenGroesse = CGSize.zero
+    /// Beim Rollen in jedem Bild für viele Seiten gefragt, PDFKit rechnet sie sonst jedes Mal neu aus.
+    private var masse: [CGSize] = []
     private var bilder: [Int: Vorschaubild] = [:]
     /// Hält PDFKits Seiten fest, solange im Hintergrund gezeichnet oder am Dokument geändert wird.
     private let sperre = NSRecursiveLock()
@@ -98,14 +100,15 @@ final class Seiten {
     }
 
     /// Größe einer Seite, wie sie zu sehen ist.
-    func anzeige(_ i: Int) -> CGSize {
-        let c = seiten[i].bounds(for: .cropBox)
-        return drehung[i] % 180 == 0 ? c.size : CGSize(width: c.height, height: c.width)
-    }
+    func anzeige(_ i: Int) -> CGSize { masse[i] }
 
     func flaeche(_ i: Int) -> CGRect { CGRect(origin: ursprung[i], size: anzeige(i)) }
 
     private func lege() {
+        masse = seiten.indices.map { i in
+            let c = seiten[i].bounds(for: .cropBox).size
+            return drehung[i] % 180 == 0 ? c : CGSize(width: c.height, height: c.width)
+        }
         let blatt = (0..<zahl).map { anzeige($0).width }.max()!
         if doppelt {
             var y = Self.oben
@@ -205,6 +208,7 @@ final class Seiten {
         dok = neu; seiten = jetzt; abschrift = nil
         for i in 0..<zahl { alle[b[i].id] = jetzt[i]; seiten[i].rotation = drehung[i] }
         for i in bilder.keys { bilder[i]!.gilt = false }
+        lege()
         return true
     }
 
