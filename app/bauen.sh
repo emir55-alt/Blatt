@@ -43,7 +43,7 @@ cat > "$A/Info.plist" <<P
 $SYMBOL
 <key>CFBundleExecutable</key><string>blatt</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.5</string>
+<key>CFBundleShortVersionString</key><string>0.5.1</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>de</string><string>en</string></array>
 <key>ATSApplicationFontsPath</key><string>Schriften</string>

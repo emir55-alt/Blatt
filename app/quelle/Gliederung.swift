@@ -73,7 +73,11 @@ struct Gliederung: View {
                 .onChange(of: jetzt, initial: true) { alt, neu in
                     let schnell = -zuletzt.timeIntervalSinceNow < 0.3
                     zuletzt = .now
-                    withAnimation(alt == neu || schnell ? nil : bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.lyricScroll) { hier = neu }
+                    withAnimation(alt == neu || schnell ? nil : bewegungRuhig ? NotchAnimations.reduced : NotchAnimations.lyricScroll) { hier = neu } completion: {
+                        // Solange die Zeilen noch wachsen, ist die Liste zu kurz und hält am Ende eine Zeile zu früh.
+                        guard let neu, hier == neu else { return }
+                        withAnimation(bewegungRuhig ? nil : NotchAnimations.lyricScroll) { rolle.scrollTo(neu, anchor: UnitPoint(x: 0, y: 0.42)) }
+                    }
                     guard let neu else { return }
                     // Erst wenn die Unterkapitel aufgeklappt sind, sonst fehlt am Ende eine Zeile.
                     DispatchQueue.main.async {
